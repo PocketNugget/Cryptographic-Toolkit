@@ -185,15 +185,92 @@ def rsa_decrypt(private_key: Tuple[int, int], ciphertext: int, verbose: bool = T
     return message
 
 
+def rsa_sign(private_key: Tuple[int, int], message_hash: int, verbose: bool = True) -> int:
+    """Sign a message hash using RSA private key.
+    
+    Args:
+        private_key: Tuple (d, n)
+        message_hash: Integer hash of the message (must be < n)
+        verbose: Whether to print step-by-step details
+    
+    Returns:
+        Digital signature
+    """
+    d, n = private_key
+    
+    if verbose:
+        print_section_header("RSA DIGITAL SIGNATURE")
+        print_step_header(1, "Input")
+        print(f"  Message Hash H = {message_hash}")
+        print(f"  Private Key (d, n) = ({d}, {n})")
+    
+    if not (0 <= message_hash < n):
+        raise ValueError(f"message hash must be an integer in range 0 <= H < n (n = {n})")
+    
+    if verbose:
+        print_step_header(2, "Signing Formula")
+        print(f"  S = H^d mod n")
+        print(f"  S = {message_hash}^{d} mod {n}")
+    
+    signature = pow(message_hash, d, n)
+    
+    if verbose:
+        print_step_header(3, "Result")
+        print(f"  Signature S = {signature}")
+    
+    return signature
+
+
+def rsa_verify(public_key: Tuple[int, int], signature: int, message_hash: int, verbose: bool = True) -> bool:
+    """Verify a digital signature using RSA public key.
+    
+    Args:
+        public_key: Tuple (e, n)
+        signature: Digital signature to verify
+        message_hash: Expected hash of the message
+        verbose: Whether to print step-by-step details
+    
+    Returns:
+        True if signature is valid, False otherwise
+    """
+    e, n = public_key
+    
+    if verbose:
+        print_section_header("RSA SIGNATURE VERIFICATION")
+        print_step_header(1, "Input")
+        print(f"  Signature S = {signature}")
+        print(f"  Expected Hash H = {message_hash}")
+        print(f"  Public Key (e, n) = ({e}, {n})")
+    
+    if verbose:
+        print_step_header(2, "Verification Formula")
+        print(f"  H' = S^e mod n")
+        print(f"  H' = {signature}^{e} mod {n}")
+    
+    recovered_hash = pow(signature, e, n)
+    
+    is_valid = recovered_hash == message_hash
+    
+    if verbose:
+        print_step_header(3, "Result")
+        print(f"  Recovered Hash H' = {recovered_hash}")
+        print(f"  Expected Hash  H  = {message_hash}")
+        print(f"  Match: {'YES' if is_valid else 'NO'}")
+    
+    return is_valid
+
+
 def handle_rsa():
     """CLI handler for RSA operations."""
     print("RSA Cryptographic Operations")
     print("1. Generate Key Pair")
     print("2. Encrypt Message")
     print("3. Decrypt Message")
-    print("4. Full Demo (Key Generation + Encrypt + Decrypt)")
+    print("4. Sign Message (Hash)")
+    print("5. Verify Signature")
+    print("6. Full Demo (Key Gen + Encrypt/Decrypt + Sign/Verify)")
     
-    choice = input("\nEnter choice (1-4): ").strip()
+    choice = input("\nEnter choice (1-6): ").strip()
     
     if choice == "1":
         try:
@@ -238,14 +315,43 @@ def handle_rsa():
             
         except (ValueError, TypeError) as e:
             print(f"\n[Error] {e}")
-    
+
     elif choice == "4":
+        try:
+            d = int(input("Enter private exponent d: "))
+            n = int(input("Enter modulus n: "))
+            message_hash = int(input("Enter message hash (integer): "))
+            verbose = input("Show step-by-step details? (y/n): ").lower() == "y"
+            
+            signature = rsa_sign((d, n), message_hash, verbose)
+            print_section_header("Signature Result")
+            print(f"Signature: {signature}")
+            
+        except (ValueError, TypeError) as e:
+            print(f"\n[Error] {e}")
+
+    elif choice == "5":
+        try:
+            e = int(input("Enter public exponent e: "))
+            n = int(input("Enter modulus n: "))
+            signature = int(input("Enter signature (integer): "))
+            message_hash = int(input("Enter expected message hash (integer): "))
+            verbose = input("Show step-by-step details? (y/n): ").lower() == "y"
+            
+            is_valid = rsa_verify((e, n), signature, message_hash, verbose)
+            print_section_header("Verification Result")
+            print(f"Signature Valid: {is_valid}")
+            
+        except (ValueError, TypeError) as e:
+            print(f"\n[Error] {e}")
+    
+    elif choice == "6":
         try:
             p = int(input("Enter prime p (e.g., 17): "))
             q = int(input("Enter prime q (e.g., 11): "))
             e_input = input("Enter public exponent e (or press Enter for auto): ").strip()
             e = int(e_input) if e_input else None
-            message = int(input("Enter message to encrypt (integer < n): "))
+            message = int(input("Enter message to encrypt/sign (integer < n): "))
             
             verbose = input("Show step-by-step details? (y/n): ").lower() == "y"
             
@@ -258,14 +364,23 @@ def handle_rsa():
             # Decrypt
             decrypted = rsa_decrypt(private, ciphertext, verbose)
             
+            # Sign (using message as hash for simplicity)
+            signature = rsa_sign(private, message, verbose)
+            
+            # Verify
+            is_valid = rsa_verify(public, signature, message, verbose)
+            
             print_section_header("Final Verification")
             print(f"Original Message:  {message}")
             print(f"Ciphertext:        {ciphertext}")
             print(f"Decrypted Message: {decrypted}")
-            if message == decrypted:
-                print("✓ Encryption/Decryption successful!")
+            print(f"Signature:         {signature}")
+            print(f"Signature Valid:   {is_valid}")
+            
+            if message == decrypted and is_valid:
+                print("✓ All operations successful!")
             else:
-                print("✗ Error: Decrypted message does not match original!")
+                print("✗ Error: Verification failed!")
                 
         except (ValueError, TypeError) as e:
             print(f"\n[Error] {e}")

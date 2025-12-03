@@ -62,3 +62,36 @@ def extended_euclidean(m, b):
     print("----------------------------------------")
     raise ValueError(f"No multiplicative inverse for {b} mod {m} exists.")
 
+
+def modular_exponentiation(base, exponent, modulus):
+    """
+    Perform modular exponentiation (base^exponent % modulus) with step-by-step output.
+    Uses the square-and-multiply algorithm.
+    """
+    print(f"--- Modular Exponentiation: {base}^{exponent} mod {modulus} ---")
+    result = 1
+    b = base % modulus
+    
+    # Convert exponent to binary string (removing '0b' prefix)
+    exp_bin = bin(exponent)[2:]
+    print(f"Exponent {exponent} in binary: {exp_bin}")
+    print(f"{'Bit':<5} | {'Operation':<15} | {'Current Value':<15}")
+    print("-" * 40)
+    
+    for bit in exp_bin:
+        # Square
+        prev = result
+        result = (result * result) % modulus
+        op = "Square"
+        print(f"{bit:<5} | {op:<15} | {prev}^2 mod {modulus} = {result}")
+        
+        # Multiply if bit is 1
+        if bit == '1':
+            prev = result
+            result = (result * b) % modulus
+            op = "Multiply"
+            print(f"{' ':<5} | {op:<15} | {prev}*{b} mod {modulus} = {result}")
+            
+    print("-------------------------------------------------")
+    return result
+

@@ -4,8 +4,8 @@ Provides a menu-driven interface to access all cryptographic solvers.
 """
 
 import sys
-from utils.formatting_utils import print_section_header, clear_screen
-from utils.math_tools import gcd, extended_euclidean, poly_gcd
+from utils.formatting_utils import print_section_header, clear_screen, Colors, print_error
+from utils.math_tools import gcd, extended_euclidean, poly_gcd, modular_exponentiation
 from SymmetricCiphers.classical_ciphers import (
     caesar_cipher,
     monoalphabetic_substitution,
@@ -14,25 +14,29 @@ from SymmetricCiphers.classical_ciphers import (
     rail_fence_cipher,
     row_transposition_cipher,
 )
-from SymmetricCiphers.DES import handle_des, handle_3des, self_test_des
+from SymmetricCiphers.DES import handle_des, handle_3des
 from SymmetricCiphers.AES import handle_aes
 from SymmetricCiphers.product_ciphers import handle_product_cipher
 from SymmetricCiphers.stream_cipher import handle_rc4
 from SymmetricCiphers.block_modes import handle_block_modes
 from AsymmetricCiphers.RSA import handle_rsa
 from AsymmetricCiphers.diffie_hellman import handle_diffie_hellman
+from AsymmetricCiphers.ecdh import handle_ecdh
+from MessageAuthentication.sha512 import handle_sha512
 from Cryptanalysis.frequency_analysis import handle_frequency_analysis
+from utils.radix64 import handle_radix64
 
 
 def handle_math_tools():
     """Handler for mathematical tools submenu."""
     while True:
         print_section_header("Mathematical Tools")
-        print("1. Euclidean GCD Algorithm")
-        print("2. Extended Euclidean Algorithm (Multiplicative Inverse)")
-        print("3. Polynomial GCD over GF(2)")
-        print("0. Back to Main Menu")
-        choice = input("> ")
+        print(f"{Colors.BOLD}1.{Colors.ENDC} Euclidean GCD Algorithm")
+        print(f"{Colors.BOLD}2.{Colors.ENDC} Extended Euclidean Algorithm (Multiplicative Inverse)")
+        print(f"{Colors.BOLD}3.{Colors.ENDC} Polynomial GCD over GF(2)")
+        print(f"{Colors.BOLD}4.{Colors.ENDC} Modular Exponentiation (a^b mod m)")
+        print(f"{Colors.BOLD}0.{Colors.ENDC} Back to Main Menu")
+        choice = input(f"\n{Colors.GREEN}> {Colors.ENDC}")
 
         if choice == "1":
             try:
@@ -40,7 +44,7 @@ def handle_math_tools():
                 b = int(input("Enter second integer (b): "))
                 print(f"Result: GCD({a}, {b}) = {gcd(a, b)}")
             except ValueError:
-                print("[Error] Invalid input.")
+                print_error("Invalid input.")
         elif choice == "2":
             try:
                 m = int(input("Enter modulus (m): "))
@@ -49,7 +53,7 @@ def handle_math_tools():
                     f"Result: The multiplicative inverse of {b} mod {m} is {extended_euclidean(m, b)}"
                 )
             except (ValueError, TypeError) as e:
-                print(f"[Error] {e}")
+                print_error(f"{e}")
         elif choice == "3":
             try:
                 f_hex = input("Enter first polynomial in hex: ")
@@ -59,11 +63,20 @@ def handle_math_tools():
                 result = poly_gcd(f_int, g_int)
                 print(f"Result: GCD is {hex(result)} ({bin(result)})")
             except ValueError:
-                print("[Error] Invalid hex input.")
+                print_error("Invalid hex input.")
+        elif choice == "4":
+            try:
+                base = int(input("Enter base (a): "))
+                exponent = int(input("Enter exponent (b): "))
+                modulus = int(input("Enter modulus (m): "))
+                result = modular_exponentiation(base, exponent, modulus)
+                print(f"Result: {base}^{exponent} mod {modulus} = {result}")
+            except ValueError:
+                print_error("Invalid input.")
         elif choice == "0":
             break
         else:
-            print("[Error] Invalid choice.")
+            print_error("Invalid choice.")
         input("\nPress Enter to continue...")
         clear_screen()
 
@@ -99,47 +112,62 @@ def main_menu():
         "20": ("RC4 Stream Cipher (Decrypt)", lambda: handle_rc4("d")),
         "21": ("RSA", handle_rsa),
         "22": ("Diffie-Hellman Key Exchange", handle_diffie_hellman),
-        "23": ("Mathematical Tools", handle_math_tools),
-        "24": ("Frequency Analysis Attack", handle_frequency_analysis),
+        "23": ("Elliptic Curve Diffie-Hellman (ECDH)", handle_ecdh),
+        "24": ("SHA-512 Hash", handle_sha512),
+        "25": ("Mathematical Tools", handle_math_tools),
+        "26": ("Frequency Analysis Attack", handle_frequency_analysis),
+        "27": ("Radix-64 (Base64) Encoding", handle_radix64),
         "0": ("Exit", sys.exit),
     }
 
     while True:
         clear_screen()
         print_section_header("Cryptographic Toolkit")
-        print("--- Substitution Ciphers ---")
-        print(" 1. Encrypt with Caesar Cipher")
-        print(" 2. Decrypt with Caesar Cipher")
-        print(" 3. Encrypt with Monoalphabetic Cipher")
-        print(" 4. Decrypt with Monoalphabetic Cipher")
-        print(" 5. Encrypt with Playfair Cipher")
-        print(" 6. Decrypt with Playfair Cipher")
-        print(" 7. Encrypt with Vigenère Cipher")
-        print(" 8. Decrypt with Vigenère Cipher")
-        print("\n--- Transposition Ciphers ---")
-        print(" 9. Encrypt with Rail Fence Cipher")
-        print("10. Decrypt with Rail Fence Cipher")
-        print("11. Encrypt with Row Transposition Cipher")
-        print("12. Decrypt with Row Transposition Cipher")
-        print("\n--- Block Ciphers ---")
-        print("13. DES (Encrypt/Decrypt)")
-        print("14. 3DES (Encrypt/Decrypt)")
-        print("15. AES (Encrypt/Decrypt)")
-        print("16. Block Cipher Modes (ECB, CBC, CFB, OFB, CTR)")
-        print("17. Product Cipher")
-        print("18. Product Cipher (Decrypt)")
-        print("\n--- Stream Ciphers ---")
-        print("19. RC4 Stream Cipher (Encrypt)")
-        print("20. RC4 Stream Cipher (Decrypt)")
-        print("\n--- Asymmetric Ciphers ---")
-        print("21. RSA (Key Generation, Encrypt, Decrypt)")
-        print("22. Diffie-Hellman Key Exchange")
-        print("\n--- Tools ---")
-        print("23. Mathematical Tools")
-        print("24. Frequency Analysis Attack")
-        print("\n 0. Exit")
+        
+        print(f"{Colors.HEADER}--- Substitution Ciphers ---{Colors.ENDC}")
+        print(f" {Colors.BOLD}1.{Colors.ENDC} Encrypt with Caesar Cipher")
+        print(f" {Colors.BOLD}2.{Colors.ENDC} Decrypt with Caesar Cipher")
+        print(f" {Colors.BOLD}3.{Colors.ENDC} Encrypt with Monoalphabetic Cipher")
+        print(f" {Colors.BOLD}4.{Colors.ENDC} Decrypt with Monoalphabetic Cipher")
+        print(f" {Colors.BOLD}5.{Colors.ENDC} Encrypt with Playfair Cipher")
+        print(f" {Colors.BOLD}6.{Colors.ENDC} Decrypt with Playfair Cipher")
+        print(f" {Colors.BOLD}7.{Colors.ENDC} Encrypt with Vigenère Cipher")
+        print(f" {Colors.BOLD}8.{Colors.ENDC} Decrypt with Vigenère Cipher")
+        
+        print(f"\n{Colors.HEADER}--- Transposition Ciphers ---{Colors.ENDC}")
+        print(f" {Colors.BOLD}9.{Colors.ENDC} Encrypt with Rail Fence Cipher")
+        print(f"{Colors.BOLD}10.{Colors.ENDC} Decrypt with Rail Fence Cipher")
+        print(f"{Colors.BOLD}11.{Colors.ENDC} Encrypt with Row Transposition Cipher")
+        print(f"{Colors.BOLD}12.{Colors.ENDC} Decrypt with Row Transposition Cipher")
+        
+        print(f"\n{Colors.HEADER}--- Block Ciphers ---{Colors.ENDC}")
+        print(f"{Colors.BOLD}13.{Colors.ENDC} DES (Encrypt/Decrypt)")
+        print(f"{Colors.BOLD}14.{Colors.ENDC} 3DES (Encrypt/Decrypt)")
+        print(f"{Colors.BOLD}15.{Colors.ENDC} AES (Encrypt/Decrypt)")
+        print(f"{Colors.BOLD}16.{Colors.ENDC} Block Cipher Modes (ECB, CBC, CFB, OFB, CTR)")
+        print(f"{Colors.BOLD}17.{Colors.ENDC} Product Cipher")
+        print(f"{Colors.BOLD}18.{Colors.ENDC} Product Cipher (Decrypt)")
+        
+        print(f"\n{Colors.HEADER}--- Stream Ciphers ---{Colors.ENDC}")
+        print(f"{Colors.BOLD}19.{Colors.ENDC} RC4 Stream Cipher (Encrypt)")
+        print(f"{Colors.BOLD}20.{Colors.ENDC} RC4 Stream Cipher (Decrypt)")
+        
+        print(f"\n{Colors.HEADER}--- Asymmetric Ciphers ---{Colors.ENDC}")
+        print(f"{Colors.BOLD}21.{Colors.ENDC} RSA (Key Generation, Encrypt, Decrypt, Sign, Verify)")
+        print(f"{Colors.BOLD}22.{Colors.ENDC} Diffie-Hellman Key Exchange")
+        print(f"{Colors.BOLD}23.{Colors.ENDC} Elliptic Curve Diffie-Hellman (ECDH)")
+        
+        print(f"\n{Colors.HEADER}--- Message Authentication ---{Colors.ENDC}")
+        print(f"{Colors.BOLD}24.{Colors.ENDC} SHA-512 Hash")
+        
+        print(f"\n{Colors.HEADER}--- Tools ---{Colors.ENDC}")
+        print(f"{Colors.BOLD}25.{Colors.ENDC} Mathematical Tools")
+        print(f"{Colors.BOLD}26.{Colors.ENDC} Frequency Analysis Attack")
+        print(f"{Colors.BOLD}27.{Colors.ENDC} Radix-64 (Base64) Encoding")
+        
+        print(f"\n {Colors.BOLD}0.{Colors.ENDC} Exit")
 
-        choice = input("\nEnter your choice: ")
+        choice = input(f"\n{Colors.GREEN}Enter your choice: {Colors.ENDC}")
 
         if choice in menu_map:
             clear_screen()
@@ -147,14 +175,12 @@ def main_menu():
             menu_map[choice][1]()
             input("\nPress Enter to return to the main menu...")
         else:
-            print("\n[Error] Invalid choice. Please try again.")
+            print_error("Invalid choice. Please try again.")
             input("Press Enter to continue...")
 
 
 if __name__ == "__main__":
     try:
-        self_test_des()
-        input("\nPress Enter to start the toolkit...")
         main_menu()
     except KeyboardInterrupt:
         print("\nExiting program. Goodbye!")

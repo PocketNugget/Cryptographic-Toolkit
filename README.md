@@ -123,15 +123,23 @@ Verify all implementations against known test vectors.
 
 | Algorithm          | Operations                       | Status                        |
 | ------------------ | -------------------------------- | ----------------------------- |
-| **RSA**            | Key Generation, Encrypt, Decrypt | ✅ Full Implementation        |
+| **RSA**            | Key Gen, Encrypt, Decrypt, Sign, Verify | ✅ Full Implementation        |
 | **Diffie-Hellman** | Key Exchange                     | ✅ Shared Secret Verification |
+| **ECDH**           | Elliptic Curve Key Exchange      | ✅ Implemented                |
+
+### Message Authentication
+
+| Algorithm  | Status | Notes                            |
+| ---------- | ------ | -------------------------------- |
+| **SHA-512**| ✅     | Secure Hash Algorithm (512-bit)  |
 
 ### Cryptanalysis Tools
 
 | Tool                   | Purpose                                 | Status         |
 | ---------------------- | --------------------------------------- | -------------- |
 | **Frequency Analysis** | Attack classical ciphers                | ✅ Implemented |
-| **Mathematical Tools** | GCD, Extended Euclidean, Polynomial GCD | ✅ Utilities   |
+| **Mathematical Tools** | GCD, Modular Exp, Polynomial GCD        | ✅ Utilities   |
+| **Radix-64**           | Base64 Encoding                         | ✅ Utility     |
 
 ---
 
@@ -187,8 +195,11 @@ All implementations are tested against known test vectors and verified for round
 | Block Modes       | ECB, CBC, CFB, OFB, CTR           | ✅ PASS |
 | RC4 Stream        | Multiple key/text combinations    | ✅ PASS |
 | Product Cipher    | Multiple test cases               | ✅ PASS |
-| RSA               | Known example + Various key sizes | ✅ PASS |
+| RSA               | Known example + Sign/Verify       | ✅ PASS |
 | Diffie-Hellman    | Key exchange verification         | ✅ PASS |
+| ECDH              | Shared secret verification        | ✅ PASS |
+| SHA-512           | Known test vector                 | ✅ PASS |
+| Radix-64          | String & Hex encoding             | ✅ PASS |
 | Classical Ciphers | All types verified                | ✅ PASS |
 
 ### Running Tests
